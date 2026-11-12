@@ -1,0 +1,1467 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>wallpaper studio</title>
+  <style>
+    @font-face {
+      font-family: "sf pro";
+      src: url("https://cdn.jsdelivr.net/npm/sf-pro@1.0.4/font/woff2/sf-pro-text_regular.woff2") format("woff2");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "sf pro";
+      src: url("https://cdn.jsdelivr.net/npm/sf-pro@1.0.4/font/woff2/sf-pro-text_semibold.woff2") format("woff2");
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "sf pro display";
+      src: url("https://cdn.jsdelivr.net/npm/sf-pro@1.0.4/font/woff2/sf-pro-display_semibold.woff2") format("woff2");
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d12;
+      --panel: rgba(31, 35, 45, 0.76);
+      --panel-strong: rgba(39, 44, 56, 0.88);
+      --border: rgba(255, 255, 255, 0.13);
+      --border-bright: rgba(255, 255, 255, 0.23);
+      --text: #f2f3f7;
+      --muted: #a4aaba;
+      --dim: #747c8d;
+      --accent: #c9d3ff;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --space-1: 6px;
+      --space-2: 12px;
+      --space-3: 18px;
+      --space-4: 24px;
+      font-family: "sf pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 50% -25%, rgba(101, 115, 168, 0.18), transparent 54%),
+        linear-gradient(145deg, #101219, #0a0b10 66%);
+    }
+    button, input, select { font: inherit; }
+    button, select, input[type="text"], input[type="number"] {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    button {
+      min-height: 38px;
+      padding: 0 12px;
+      cursor: pointer;
+      transition: border-color 130ms ease, background-color 130ms ease, transform 130ms ease;
+    }
+    button:hover { background: rgba(255, 255, 255, 0.105); border-color: var(--border-bright); }
+    button:active { transform: translateY(1px); }
+    button:focus-visible, select:focus-visible, input:focus-visible, .color-plane:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    button:disabled, input:disabled { opacity: 0.45; cursor: not-allowed; }
+    select { min-height: 38px; padding: 0 10px; width: 100%; }
+    input[type="range"] { width: 100%; accent-color: #c9d3ff; cursor: pointer; }
+    input[type="text"], input[type="number"] { min-width: 0; padding: 8px 9px; width: 100%; }
+    .app { min-height: 100vh; display: flex; flex-direction: column; }
+    .topbar {
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 10px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(14, 16, 22, 0.58);
+    }
+    .top-title { font: 600 16px/1.2 "sf pro display", "sf pro", sans-serif; letter-spacing: 0; }
+    .top-subtitle { color: var(--muted); font-size: 12px; margin-top: 3px; }
+    .top-actions { display: flex; align-items: center; gap: 9px; }
+    .quiet-button { color: #d4d8e2; }
+    .export-button { color: #131620; background: #dbe2ff; border-color: #dbe2ff; font-weight: 600; }
+    .export-button:hover { background: #eef0ff; border-color: #eef0ff; }
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 224px minmax(350px, 1fr) 286px;
+      gap: 14px;
+      padding: 14px;
+      min-height: 0;
+    }
+    .side-panel, .canvas-area, .stage-toolbar {
+      border: 1px solid var(--border);
+      background: linear-gradient(145deg, rgba(255,255,255,0.085), rgba(255,255,255,0.025) 34%, rgba(19,22,30,0.63));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.11), 0 12px 40px rgba(0,0,0,0.18);
+    }
+    .side-panel { border-radius: var(--radius-lg); padding: 15px; overflow: auto; max-height: calc(100vh - 90px); }
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin: 3px 0 12px; }
+    .section-title { margin: 0; color: #e8eaf1; font-size: 13px; font-weight: 600; }
+    .section-note { color: var(--dim); font-size: 11px; }
+    .tool-buttons { display: grid; gap: 8px; }
+    .tool-button { text-align: left; padding-left: 11px; display: flex; align-items: center; gap: 10px; }
+    .tool-icon { width: 22px; height: 22px; display: grid; place-items: center; color: #d8ddf5; font-size: 17px; }
+    .tool-separator { height: 1px; background: var(--border); margin: 17px 0; }
+    .field { margin: 0 0 16px; }
+    .field:last-child { margin-bottom: 0; }
+    .field-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; color: #e3e5eb; font-size: 12px; font-weight: 550; }
+    .value-label { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 400; }
+    .field-help { color: var(--dim); font-size: 11px; line-height: 1.45; margin: 6px 0 0; }
+    .shape-select { margin-bottom: 8px; }
+    .dimension-row { display: grid; grid-template-columns: 1fr 14px 1fr; align-items: center; gap: 6px; margin: 9px 0; }
+    .dimension-row input { min-width: 0; }
+    .dimension-separator { color: var(--muted); text-align: center; font-size: 12px; }
+    .secondary-button { width: 100%; }
+    .top-button { white-space: nowrap; }
+    .canvas-area {
+      min-width: 0;
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 13px;
+      padding: 17px 18px 14px;
+      background:
+        radial-gradient(ellipse at 50% 38%, rgba(139, 148, 191, 0.105), transparent 54%),
+        linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.018));
+      overflow: hidden;
+    }
+    .stage-toolbar { width: min(100%, 520px); min-height: 44px; border-radius: var(--radius-md); padding: 5px 9px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .stage-hint { color: #d0d3dc; font-size: 12px; }
+    .stage-size { color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .stage-frame {
+      position: relative;
+      height: min(72vh, 730px);
+      width: auto;
+      max-width: 100%;
+      aspect-ratio: 720 / 1560;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.45);
+      border-radius: 25px;
+      background: #151a27;
+      box-shadow: 0 20px 64px rgba(0,0,0,0.5), 0 0 0 5px rgba(255,255,255,0.035);
+      touch-action: none;
+    }
+    #stage-root, #selection-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #stage-root { overflow: hidden; touch-action: none; }
+    #stage-root canvas, #stage-root .glass-object { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #stage-root canvas { pointer-events: none; }
+    #stage-root .glass-object { pointer-events: none; background: transparent; }
+    #selection-layer { pointer-events: none; overflow: visible; }
+    .selection-outline {
+      position: absolute;
+      border: 1px solid rgba(237, 241, 255, 0.95);
+      box-shadow: 0 0 0 1px rgba(15,18,27,0.7), 0 0 16px rgba(198,208,255,0.25);
+      transform-origin: center;
+    }
+    .selection-dot { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #f6f7ff; border: 1px solid #515977; }
+    .rotation-handle {
+      position: absolute;
+      top: -31px;
+      left: 50%;
+      width: 22px;
+      min-height: 22px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #151925;
+      background: #e8ecff;
+      border: 1px solid #fff;
+      box-shadow: 0 2px 10px rgba(0,0,0,.45);
+      transform: translateX(-50%);
+      pointer-events: auto;
+      touch-action: none;
+      cursor: grab;
+    }
+    .rotation-handle:active { cursor: grabbing; }
+    .canvas-caption { display: flex; justify-content: space-between; align-items: center; width: min(100%, 520px); color: var(--muted); font-size: 11px; }
+    .canvas-caption span:last-child { color: #838b9c; }
+    .inspector-block { padding: 0 0 16px; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .inspector-block:last-child { padding-bottom: 0; margin-bottom: 0; border: 0; }
+    .selected-name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 11px; }
+    .custom-picker { border: 1px solid var(--border); border-radius: var(--radius-md); background: rgba(10,12,18,0.56); padding: 9px; }
+    .color-plane-wrap { position: relative; overflow: hidden; border-radius: var(--radius-sm); }
+    .color-plane { display: block; width: 100%; height: 118px; cursor: crosshair; touch-action: none; }
+    .plane-marker { position: absolute; width: 13px; height: 13px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #161820; transform: translate(-50%, -50%); pointer-events: none; }
+    .hue-slider { height: 13px !important; margin: 11px 0 8px; appearance: none; border: 1px solid rgba(255,255,255,0.22); border-radius: 8px; background: linear-gradient(90deg, #ff3030, #ffea00, #31d36b, #00d7df, #365dff, #d735e8, #ff3030); }
+    .hue-slider::-webkit-slider-thumb { appearance: none; width: 15px; height: 15px; border: 2px solid #fff; border-radius: 50%; background: transparent; box-shadow: 0 0 0 1px rgba(0,0,0,.45); }
+    .hue-slider::-moz-range-thumb { width: 12px; height: 12px; border: 2px solid #fff; border-radius: 50%; background: transparent; box-shadow: 0 0 0 1px rgba(0,0,0,.45); }
+    .hex-row { display: grid; grid-template-columns: 1fr 56px; gap: 8px; align-items: center; }
+    .color-chip { height: 34px; border: 1px solid var(--border-bright); border-radius: var(--radius-sm); }
+    .hex-input { text-transform: uppercase; font-size: 12px; letter-spacing: 0; }
+    .layer-list { display: grid; gap: 6px; max-height: 210px; overflow: auto; }
+    .layer-row { min-height: 34px; width: 100%; padding: 0 9px; text-align: left; display: flex; align-items: center; gap: 8px; font-size: 11px; color: #cfd3df; }
+    .layer-row[aria-current="true"] { background: rgba(205,214,255,0.16); border-color: rgba(205,214,255,0.42); color: #fff; }
+    .layer-swatch { width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.25); flex: 0 0 auto; }
+    .layer-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    .layer-actions { display: flex; gap: 6px; margin-top: 8px; }
+    .layer-actions button { flex: 1; padding: 0 7px; min-height: 31px; font-size: 11px; }
+    .empty-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .hidden { display: none !important; }
+    .status-line { min-height: 14px; color: var(--dim); font-size: 10px; margin-top: 10px; }
+
+    @media (max-width: 1020px) {
+      .workspace { grid-template-columns: 196px minmax(300px, 1fr) 260px; gap: 10px; padding: 10px; }
+      .side-panel { padding: 12px; }
+      .stage-frame { height: min(68vh, 680px); }
+    }
+    @media (max-width: 780px) {
+      .workspace { grid-template-columns: 1fr; gap: 10px; padding: 10px; }
+      .canvas-area { grid-row: 1; min-height: 580px; padding: 12px; }
+      .stage-frame { height: min(60vh, 650px); }
+      .tools-panel { grid-row: 2; max-height: none; }
+      .inspector-panel { grid-row: 3; max-height: none; }
+      .tool-buttons { grid-template-columns: 1fr 1fr; }
+      .side-panel { overflow: visible; }
+    }
+    @media (max-width: 480px) {
+      .topbar { padding: 9px 12px; }
+      .top-subtitle { display: none; }
+      .top-actions { gap: 6px; }
+      .top-button { min-height: 35px; padding: 0 9px; font-size: 12px; }
+      .canvas-area { min-height: 520px; }
+      .stage-frame { height: min(55vh, 570px); }
+      .stage-toolbar { padding: 5px 7px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <div class="top-title">wallpaper studio</div>
+        <div class="top-subtitle">make wallpapers at any size or ratio</div>
+      </div>
+      <div class="top-actions">
+        <button id="background-button" class="quiet-button top-button" type="button">background</button>
+        <button id="download-button" class="export-button top-button" type="button">download png</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="side-panel tools-panel" aria-label="add elements">
+        <section class="inspector-block">
+          <div class="section-head"><h2 class="section-title">canvas size</h2><span id="ratio-label" class="section-note">portrait</span></div>
+          <label class="field-label" for="size-preset">preset</label>
+          <select id="size-preset">
+            <option value="phone">phone portrait · 1290 × 2796</option>
+            <option value="portrait">portrait · 1080 × 1920</option>
+            <option value="square">square · 1080 × 1080</option>
+            <option value="landscape">landscape · 1920 × 1080</option>
+            <option value="custom">custom dimensions</option>
+          </select>
+          <div class="dimension-row">
+          <input id="canvas-width" type="number" min="128" max="6000" value="1290" aria-label="canvas width in pixels">
+            <span class="dimension-separator">×</span>
+          <input id="canvas-height" type="number" min="128" max="6000" value="2796" aria-label="canvas height in pixels">
+          </div>
+          <button id="apply-size" class="secondary-button" type="button">apply size</button>
+          <p class="field-help">custom width and height can use any ratio.</p>
+        </section>
+        <div class="section-head"><h2 class="section-title">add elements</h2><span class="section-note">canvas</span></div>
+        <div class="tool-buttons">
+          <div>
+            <label class="field-label" for="shape-kind">shape type</label>
+            <select id="shape-kind" class="shape-select">
+              <option value="ellipse">circle / oval</option>
+              <option value="rect">rounded rectangle</option>
+              <option value="triangle">triangle</option>
+              <option value="diamond">diamond</option>
+              <option value="star">star</option>
+            </select>
+            <button id="add-shape" class="tool-button secondary-button" type="button"><span class="tool-icon" aria-hidden="true">◇</span>add shape</button>
+          </div>
+          <button id="add-blob" class="tool-button" type="button"><span class="tool-icon" aria-hidden="true">◒</span>make a blob</button>
+          <button id="add-glass" class="tool-button" type="button"><span class="tool-icon" aria-hidden="true">▱</span>add glass shape</button>
+          <button id="add-text" class="tool-button" type="button"><span class="tool-icon" aria-hidden="true">T</span>add text</button>
+        </div>
+        <div class="tool-separator"></div>
+        <div class="section-head"><h2 class="section-title">selected element</h2><span id="selected-name" class="selected-name">nothing selected</span></div>
+        <div id="empty-selection"><p class="empty-note">select a shape on the canvas or choose a layer to edit it. drag shapes to move them.</p></div>
+        <div id="object-properties" class="hidden">
+          <div class="field">
+            <label class="field-label" for="effect-mode">surface effect</label>
+            <select id="effect-mode"><option value="solid">solid color</option><option value="glass">liquid glass</option></select>
+          </div>
+          <div id="blob-controls" class="field hidden">
+            <label class="field-label" for="complexity">blob complexity <span id="complexity-value" class="value-label">7</span></label>
+            <input id="complexity" type="range" min="3" max="14" value="7">
+            <p class="field-help">more points make a busier, less regular outline.</p>
+          </div>
+          <div class="field">
+            <label class="field-label" for="object-size">size <span id="size-value" class="value-label">300 px</span></label>
+            <input id="object-size" type="range" min="40" max="2500" value="300">
+          </div>
+          <div class="field">
+            <label class="field-label" for="rotation">rotation <span id="rotation-value" class="value-label">0°</span></label>
+            <input id="rotation" type="range" min="-180" max="180" value="0">
+          </div>
+          <div class="field">
+            <label class="field-label" for="opacity">opacity <span id="opacity-value" class="value-label">100%</span></label>
+            <input id="opacity" type="range" min="5" max="100" value="100">
+          </div>
+          <div id="glass-controls" class="hidden">
+            <div class="field">
+              <label class="field-label" for="glass-blur">backdrop blur <span id="blur-value" class="value-label">18</span></label>
+              <input id="glass-blur" type="range" min="0" max="80" value="36">
+            </div>
+            <div class="field">
+              <label class="field-label" for="refraction">refraction <span id="refraction-value" class="value-label">75%</span></label>
+              <input id="refraction" type="range" min="0" max="100" value="75">
+            </div>
+            <div class="field">
+              <label class="field-label" for="chromatic">color fringing <span id="chromatic-value" class="value-label">35%</span></label>
+              <input id="chromatic" type="range" min="0" max="100" value="35">
+            </div>
+            <div class="field">
+              <label class="field-label" for="edge-shine">edge shine <span id="edge-shine-value" class="value-label">60%</span></label>
+              <input id="edge-shine" type="range" min="0" max="100" value="60">
+            </div>
+            <div class="field">
+              <label class="field-label" for="specular">light highlight <span id="specular-value" class="value-label">50%</span></label>
+              <input id="specular" type="range" min="0" max="100" value="50">
+            </div>
+            <div class="field">
+              <label class="field-label" for="fresnel">rim reflection <span id="fresnel-value" class="value-label">70%</span></label>
+              <input id="fresnel" type="range" min="0" max="100" value="70">
+            </div>
+            <div class="field">
+              <label class="field-label" for="glass-tint">glass tint <span id="tint-value" class="value-label">24%</span></label>
+              <input id="glass-tint" type="range" min="0" max="100" value="24">
+            </div>
+            <div class="field">
+              <label class="field-label" for="glass-depth">bevel depth <span id="depth-value" class="value-label">45%</span></label>
+              <input id="glass-depth" type="range" min="0" max="100" value="45">
+              <p class="field-help">these settings belong to this shape only. lower them for subtle glass, or raise them for a brighter, more refractive look.</p>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="stroke">outline <span id="stroke-value" class="value-label">2 px</span></label>
+            <input id="stroke" type="range" min="0" max="18" value="2">
+          </div>
+          <div class="field">
+            <label class="field-label" for="shadow">shadow / glow <span id="shadow-value" class="value-label">18</span></label>
+            <input id="shadow" type="range" min="0" max="60" value="18">
+          </div>
+          <div id="text-controls" class="field hidden">
+            <label class="field-label" for="text-content">text</label>
+            <input id="text-content" type="text" value="your words" maxlength="40">
+          </div>
+          <div class="layer-actions">
+            <button id="delete-object" type="button">delete</button>
+            <button id="duplicate-object" type="button">duplicate</button>
+          </div>
+        </div>
+        <div id="glass-status" class="status-line">canvas glass mode is ready.</div>
+      </aside>
+
+      <section class="canvas-area" aria-label="wallpaper canvas editor">
+        <div class="stage-frame" id="stage-frame">
+          <div id="stage-root" aria-label="wallpaper canvas"></div>
+          <div id="selection-layer" aria-label="selected shape controls"></div>
+        </div>
+        <div class="canvas-caption"><span id="size-display">1290 × 2796 px</span><span>custom canvas ratio</span></div>
+      </section>
+
+      <aside class="side-panel inspector-panel" aria-label="color and layer controls">
+        <section class="inspector-block">
+          <div class="section-head"><h2 class="section-title">custom color</h2><span id="color-target" class="section-note">selected fill</span></div>
+          <div class="custom-picker">
+            <div class="color-plane-wrap">
+              <canvas id="color-plane" class="color-plane" width="300" height="170" tabindex="0" aria-label="color saturation and brightness selector"></canvas>
+              <span id="plane-marker" class="plane-marker"></span>
+            </div>
+            <input id="hue" class="hue-slider" type="range" min="0" max="359" value="245" aria-label="hue">
+            <div class="hex-row">
+              <input id="hex-value" class="hex-input" type="text" value="#a48ce0" maxlength="7" aria-label="hex color value">
+              <span id="color-chip" class="color-chip" aria-hidden="true"></span>
+            </div>
+          </div>
+          <p class="field-help">click or drag in the color square, or type a hex color.</p>
+        </section>
+        <section class="inspector-block">
+          <div class="section-head"><h2 class="section-title">layers</h2><span id="layer-count" class="section-note">0 elements</span></div>
+          <div id="layer-list" class="layer-list"></div>
+          <div class="layer-actions">
+            <button id="move-back" type="button">send back</button>
+            <button id="move-front" type="button">bring forward</button>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const BASE_SIZE = 1560;
+      let W = 720;
+      let H = 1560;
+      const stageRoot = document.querySelector('#stage-root');
+      const stageFrame = document.querySelector('#stage-frame');
+      const selectionLayer = document.querySelector('#selection-layer');
+      const plane = document.querySelector('#color-plane');
+      const planeCtx = plane.getContext('2d');
+      const state = {
+        background: '#171d2a',
+        exportWidth: 1290,
+        exportHeight: 2796,
+        items: [
+          { id: 1, kind: 'blob', x: 354, y: 570, w: 388, h: 400, fill: '#e98b75', opacity: 100, complexity: 7, seed: 1.3, rotation: -12, stroke: 1, shadow: 28, glass: false, blur: 18, refraction: 65, chromatic: 35, edge: 60, specular: 50, fresnel: 70, tint: 24, depth: 45, text: '' },
+          { id: 2, kind: 'blob', x: 283, y: 922, w: 342, h: 360, fill: '#8886d9', opacity: 100, complexity: 6, seed: 4.8, rotation: 14, stroke: 1, shadow: 24, glass: false, blur: 18, refraction: 65, chromatic: 35, edge: 60, specular: 50, fresnel: 70, tint: 24, depth: 45, text: '' },
+          { id: 3, kind: 'ellipse', x: 390, y: 790, w: 330, h: 330, fill: '#84dfd2', opacity: 90, complexity: 7, seed: 8.2, rotation: -8, stroke: 4, shadow: 34, glass: true, blur: 48, refraction: 91, chromatic: 52, edge: 82, specular: 72, fresnel: 86, tint: 30, depth: 62, text: '' }
+        ],
+        selectedId: 1,
+        selectedBackground: false,
+        nextId: 4,
+        hue: 259,
+        pickerS: 0.39,
+        pickerV: 0.88,
+        useLibrary: false,
+        library: null,
+        libraryApi: null,
+        registeredGlass: '',
+        dragging: null
+      };
+
+      const ui = {
+        shapeKind: document.querySelector('#shape-kind'),
+        sizePreset: document.querySelector('#size-preset'),
+        canvasWidth: document.querySelector('#canvas-width'),
+        canvasHeight: document.querySelector('#canvas-height'),
+        sizeDisplay: document.querySelector('#size-display'),
+        ratioLabel: document.querySelector('#ratio-label'),
+        empty: document.querySelector('#empty-selection'),
+        properties: document.querySelector('#object-properties'),
+        selectedName: document.querySelector('#selected-name'),
+        effect: document.querySelector('#effect-mode'),
+        complexity: document.querySelector('#complexity'),
+        complexityValue: document.querySelector('#complexity-value'),
+        blobControls: document.querySelector('#blob-controls'),
+        objectSize: document.querySelector('#object-size'),
+        sizeValue: document.querySelector('#size-value'),
+        rotation: document.querySelector('#rotation'),
+        rotationValue: document.querySelector('#rotation-value'),
+        opacity: document.querySelector('#opacity'),
+        opacityValue: document.querySelector('#opacity-value'),
+        glassControls: document.querySelector('#glass-controls'),
+        blur: document.querySelector('#glass-blur'),
+        blurValue: document.querySelector('#blur-value'),
+        refraction: document.querySelector('#refraction'),
+        refractionValue: document.querySelector('#refraction-value'),
+        chromatic: document.querySelector('#chromatic'),
+        chromaticValue: document.querySelector('#chromatic-value'),
+        edge: document.querySelector('#edge-shine'),
+        edgeValue: document.querySelector('#edge-shine-value'),
+        specular: document.querySelector('#specular'),
+        specularValue: document.querySelector('#specular-value'),
+        fresnel: document.querySelector('#fresnel'),
+        fresnelValue: document.querySelector('#fresnel-value'),
+        tint: document.querySelector('#glass-tint'),
+        tintValue: document.querySelector('#tint-value'),
+        depth: document.querySelector('#glass-depth'),
+        depthValue: document.querySelector('#depth-value'),
+        stroke: document.querySelector('#stroke'),
+        strokeValue: document.querySelector('#stroke-value'),
+        shadow: document.querySelector('#shadow'),
+        shadowValue: document.querySelector('#shadow-value'),
+        textControls: document.querySelector('#text-controls'),
+        textContent: document.querySelector('#text-content'),
+        colorTarget: document.querySelector('#color-target'),
+        hex: document.querySelector('#hex-value'),
+        chip: document.querySelector('#color-chip'),
+        hue: document.querySelector('#hue'),
+        marker: document.querySelector('#plane-marker'),
+        layerList: document.querySelector('#layer-list'),
+        layerCount: document.querySelector('#layer-count'),
+        glassStatus: document.querySelector('#glass-status')
+      };
+
+      function selectedItem() {
+        return state.items.find(item => item.id === state.selectedId) || null;
+      }
+
+      function colorRgba(hex, alpha) {
+        const clean = hex.replace('#', '');
+        const value = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16);
+        return `rgba(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}, ${alpha})`;
+      }
+
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+        const value = parseInt(full, 16);
+        return { r: (value >> 16) & 255, g: (value >> 8) & 255, b: value & 255 };
+      }
+
+      function rgbToHsv(hex) {
+        const { r, g, b } = hexToRgb(hex);
+        const rr = r / 255, gg = g / 255, bb = b / 255;
+        const max = Math.max(rr, gg, bb), min = Math.min(rr, gg, bb), delta = max - min;
+        let h = 0;
+        if (delta) {
+          if (max === rr) h = 60 * (((gg - bb) / delta) % 6);
+          else if (max === gg) h = 60 * ((bb - rr) / delta + 2);
+          else h = 60 * ((rr - gg) / delta + 4);
+        }
+        return { h: (h + 360) % 360, s: max === 0 ? 0 : delta / max, v: max };
+      }
+
+      function hsvToHex(h, s, v) {
+        const c = v * s;
+        const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+        const m = v - c;
+        let r = 0, g = 0, b = 0;
+        if (h < 60) [r, g, b] = [c, x, 0];
+        else if (h < 120) [r, g, b] = [x, c, 0];
+        else if (h < 180) [r, g, b] = [0, c, x];
+        else if (h < 240) [r, g, b] = [0, x, c];
+        else if (h < 300) [r, g, b] = [x, 0, c];
+        else [r, g, b] = [c, 0, x];
+        const toHex = n => Math.round((n + m) * 255).toString(16).padStart(2, '0');
+        return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+      }
+
+      function updateColorPlane() {
+        const hueColor = `hsl(${state.hue} 100% 50%)`;
+        planeCtx.fillStyle = hueColor;
+        planeCtx.fillRect(0, 0, plane.width, plane.height);
+        const white = planeCtx.createLinearGradient(0, 0, plane.width, 0);
+        white.addColorStop(0, '#fff');
+        white.addColorStop(1, 'rgba(255,255,255,0)');
+        planeCtx.fillStyle = white;
+        planeCtx.fillRect(0, 0, plane.width, plane.height);
+        const black = planeCtx.createLinearGradient(0, 0, 0, plane.height);
+        black.addColorStop(0, 'rgba(0,0,0,0)');
+        black.addColorStop(1, '#000');
+        planeCtx.fillStyle = black;
+        planeCtx.fillRect(0, 0, plane.width, plane.height);
+        ui.marker.style.left = `${state.pickerS * 100}%`;
+        ui.marker.style.top = `${(1 - state.pickerV) * 100}%`;
+      }
+
+      function currentColor() {
+        const item = selectedItem();
+        return item && !state.selectedBackground ? item.fill : state.background;
+      }
+
+      function syncColorPicker(color) {
+        const hsv = rgbToHsv(color);
+        state.hue = hsv.h;
+        state.pickerS = hsv.s;
+        state.pickerV = hsv.v;
+        ui.hue.value = Math.round(hsv.h);
+        ui.hex.value = color.toUpperCase();
+        ui.chip.style.background = color;
+        updateColorPlane();
+      }
+
+      function setCurrentColor(color) {
+        if (!/^#[0-9a-f]{6}$/i.test(color)) return;
+        if (state.selectedBackground || !selectedItem()) state.background = color;
+        else selectedItem().fill = color;
+        ui.hex.value = color.toUpperCase();
+        ui.chip.style.background = color;
+        renderStage();
+        renderLayers();
+        renderSelection();
+      }
+
+      function makeBlobPoints(item) {
+        const count = Math.max(12, Math.round(item.complexity * 4));
+        const points = [];
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count;
+          const wave = Math.sin(angle * item.complexity + item.seed) * 0.12
+            + Math.sin(angle * (item.complexity - 1) + item.seed * 1.7) * 0.07
+            + Math.cos(angle * 3 + item.seed * 0.6) * 0.045;
+          const radius = 0.78 + wave;
+          points.push({ x: Math.cos(angle) * item.w * 0.5 * radius, y: Math.sin(angle) * item.h * 0.5 * radius });
+        }
+        return points;
+      }
+
+      function traceShape(ctx, item, scale = 1) {
+        const w = item.w * scale, h = item.h * scale;
+        if (item.kind === 'text') {
+          ctx.beginPath();
+          return;
+        }
+        if (item.kind === 'ellipse') {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, w / 2, h / 2, 0, 0, Math.PI * 2);
+          return;
+        }
+        if (item.kind === 'rect') {
+          const r = Math.min(w, h) * 0.13;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(-w / 2, -h / 2, w, h, r);
+          else {
+            ctx.moveTo(-w / 2 + r, -h / 2); ctx.lineTo(w / 2 - r, -h / 2); ctx.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
+            ctx.lineTo(w / 2, h / 2 - r); ctx.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); ctx.lineTo(-w / 2 + r, h / 2);
+            ctx.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); ctx.lineTo(-w / 2, -h / 2 + r); ctx.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2); ctx.closePath();
+          }
+          return;
+        }
+        if (item.kind === 'blob') {
+          const points = makeBlobPoints(item).map(point => ({ x: point.x * scale, y: point.y * scale }));
+          ctx.beginPath();
+          for (let i = 0; i < points.length; i++) {
+            const current = points[i];
+            const next = points[(i + 1) % points.length];
+            const midX = (current.x + next.x) / 2;
+            const midY = (current.y + next.y) / 2;
+            if (i === 0) ctx.moveTo(midX, midY);
+            ctx.quadraticCurveTo(current.x, current.y, midX, midY);
+          }
+          ctx.closePath();
+          return;
+        }
+        const sides = item.kind === 'triangle' ? 3 : item.kind === 'diamond' ? 4 : 10;
+        ctx.beginPath();
+        for (let i = 0; i < sides; i++) {
+          const angle = -Math.PI / 2 + i * Math.PI * 2 / sides;
+          const starPoint = item.kind === 'star' && i % 2 === 1 ? 0.46 : 1;
+          const px = Math.cos(angle) * w * 0.5 * starPoint;
+          const py = Math.sin(angle) * h * 0.5 * starPoint;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      }
+
+      function drawNormalItem(ctx, item, scale = 1) {
+        ctx.save();
+        ctx.translate(item.x * scale, item.y * scale);
+        ctx.rotate(item.rotation * Math.PI / 180);
+        ctx.globalAlpha = item.opacity / 100;
+        const blurShadow = item.shadow * scale;
+        ctx.shadowColor = item.shadow > 0 ? colorRgba(item.fill, Math.min(0.42, item.opacity / 260)) : 'transparent';
+        ctx.shadowBlur = blurShadow;
+        ctx.shadowOffsetY = item.shadow > 0 ? item.shadow * 0.12 * scale : 0;
+
+        if (item.kind === 'text') {
+          ctx.font = `600 ${Math.max(20, item.h * 0.54) * scale}px "sf pro display", "sf pro", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = item.fill;
+          ctx.fillText(item.text || 'your words', 0, 0, item.w * scale);
+          ctx.restore();
+          return;
+        }
+
+        traceShape(ctx, item, scale);
+        ctx.fillStyle = item.fill;
+        ctx.fill();
+        if (item.stroke > 0) {
+          ctx.shadowColor = 'transparent';
+          ctx.lineWidth = item.stroke * scale;
+          ctx.strokeStyle = colorRgba('#ffffff', Math.min(0.72, 0.24 + item.stroke / 50));
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawGlassItem(ctx, underlay, item, scale = 1, width = W * scale, height = H * scale) {
+        ctx.save();
+        ctx.translate(item.x * scale, item.y * scale);
+        ctx.rotate(item.rotation * Math.PI / 180);
+        traceShape(ctx, item, scale);
+        ctx.clip();
+        const alpha = item.opacity / 100;
+        ctx.globalAlpha = alpha;
+        const blur = Math.max(0, item.blur * scale);
+        ctx.filter = blur ? `blur(${blur}px)` : 'none';
+        ctx.drawImage(underlay, -item.x * scale, -item.y * scale, width, height);
+        ctx.filter = 'none';
+        const shift = (item.refraction / 100) * (5 + item.depth / 100 * 13) * scale;
+        ctx.globalAlpha = alpha * (item.chromatic / 100) * 0.24;
+        ctx.drawImage(underlay, -item.x * scale + shift, -item.y * scale - shift * 0.45, width, height);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = colorRgba(item.fill, (item.tint / 100) * 0.34);
+        ctx.fillRect(-item.x * scale - 2, -item.y * scale - 2, width + 4, height + 4);
+        const gloss = ctx.createLinearGradient(-item.w * scale * 0.35, -item.h * scale * 0.45, item.w * scale * 0.4, item.h * scale * 0.5);
+        gloss.addColorStop(0, `rgba(255,255,255,${0.08 + item.specular / 100 * 0.3})`);
+        gloss.addColorStop(0.23, `rgba(255,255,255,${item.specular / 100 * 0.15})`);
+        gloss.addColorStop(0.57, 'rgba(255,255,255,0.015)');
+        gloss.addColorStop(1, `rgba(193,211,255,${item.fresnel / 100 * 0.22})`);
+        ctx.fillStyle = gloss;
+        ctx.fillRect(-item.x * scale - 2, -item.y * scale - 2, width + 4, height + 4);
+        const shine = ctx.createRadialGradient(-item.w * scale * 0.22, -item.h * scale * 0.3, 0, -item.w * scale * 0.22, -item.h * scale * 0.3, item.w * scale * 0.65);
+        shine.addColorStop(0, `rgba(255,255,255,${item.specular / 100 * 0.2})`);
+        shine.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = shine;
+        ctx.fillRect(-item.x * scale - 2, -item.y * scale - 2, width + 4, height + 4);
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(item.x * scale, item.y * scale);
+        ctx.rotate(item.rotation * Math.PI / 180);
+        traceShape(ctx, item, scale);
+        if (item.stroke > 0) {
+          ctx.lineWidth = Math.max(1, item.stroke * scale);
+          ctx.strokeStyle = `rgba(255,255,255,${Math.min(0.94, 0.08 + item.edge / 130 + item.fresnel / 450)})`;
+          ctx.shadowColor = `rgba(211,224,255,${item.edge / 100 * 0.8})`;
+          ctx.shadowBlur = (3 + item.edge / 100 * 16 + item.depth / 100 * 4) * scale;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function paintExport(ctx, canvas) {
+        const scale = canvas.width / W;
+        const working = document.createElement('canvas');
+        working.width = canvas.width;
+        working.height = canvas.height;
+        const workCtx = working.getContext('2d');
+        workCtx.fillStyle = state.background;
+        workCtx.fillRect(0, 0, working.width, working.height);
+        for (const item of state.items) {
+          if (!item.glass) {
+            drawNormalItem(workCtx, item, scale);
+          } else {
+            const underlay = document.createElement('canvas');
+            underlay.width = working.width;
+            underlay.height = working.height;
+            underlay.getContext('2d').drawImage(working, 0, 0);
+            drawGlassItem(workCtx, underlay, item, scale, working.width, working.height);
+          }
+        }
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(working, 0, 0);
+      }
+
+      let fallbackCanvas;
+      let fallbackCtx;
+
+      function resetFallbackCanvas() {
+        fallbackCanvas = document.createElement('canvas');
+        fallbackCanvas.width = W;
+        fallbackCanvas.height = H;
+        fallbackCtx = fallbackCanvas.getContext('2d');
+      }
+
+      function renderFallback() {
+        paintExport(fallbackCtx, fallbackCanvas);
+        stageRoot.replaceChildren(fallbackCanvas);
+      }
+
+      function ensureLayerCanvas(key) {
+        if (!state.layerCanvases) state.layerCanvases = new Map();
+        if (!state.layerCanvases.has(key)) {
+          const canvas = document.createElement('canvas');
+          canvas.width = W;
+          canvas.height = H;
+          state.layerCanvases.set(key, canvas);
+        }
+        const canvas = state.layerCanvases.get(key);
+        if (canvas.width !== W || canvas.height !== H) {
+          canvas.width = W;
+          canvas.height = H;
+        }
+        return canvas;
+      }
+
+      function glassElement(item) {
+        if (!state.glassElements) state.glassElements = new Map();
+        if (!state.glassElements.has(item.id)) {
+          const el = document.createElement('div');
+          el.className = 'glass-object';
+          el.dataset.objectId = String(item.id);
+          state.glassElements.set(item.id, el);
+        }
+        const el = state.glassElements.get(item.id);
+        el.style.left = `${(item.x - item.w / 2) / W * 100}%`;
+        el.style.top = `${(item.y - item.h / 2) / H * 100}%`;
+        el.style.width = `${item.w / W * 100}%`;
+        el.style.height = `${item.h / H * 100}%`;
+        el.style.transform = `rotate(${item.rotation}deg)`;
+        el.style.opacity = '1';
+        const blob = item.kind === 'blob' ? makeBlobPoints(item) : null;
+        if (blob) {
+          el.style.clipPath = `polygon(${blob.map(point => `${50 + point.x / item.w * 100}% ${50 + point.y / item.h * 100}%`).join(',')})`;
+          el.style.borderRadius = '0';
+        } else if (item.kind === 'ellipse') {
+          el.style.clipPath = 'none';
+          el.style.borderRadius = '50%';
+        } else if (item.kind === 'triangle') {
+          el.style.clipPath = 'polygon(50% 0%, 100% 100%, 0% 100%)';
+          el.style.borderRadius = '0';
+        } else if (item.kind === 'diamond') {
+          el.style.clipPath = 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)';
+          el.style.borderRadius = '0';
+        } else if (item.kind === 'star') {
+          const points = [];
+          for (let i = 0; i < 10; i++) {
+            const angle = -Math.PI / 2 + i * Math.PI / 5;
+            const radius = i % 2 ? 23 : 50;
+            points.push(`${50 + Math.cos(angle) * radius}% ${50 + Math.sin(angle) * radius}%`);
+          }
+          el.style.clipPath = `polygon(${points.join(',')})`;
+          el.style.borderRadius = '0';
+        } else {
+          el.style.clipPath = 'none';
+          el.style.borderRadius = '18%';
+        }
+        const config = {
+          blurAmount: item.blur / 80,
+          refraction: item.refraction / 100,
+          chromAberration: item.chromatic / 100 * 0.12,
+          edgeHighlight: item.edge / 100 * 0.38,
+          specular: item.specular / 100,
+          fresnel: item.fresnel / 100 * 1.4,
+          opacity: item.opacity / 100,
+          tintStrength: item.tint / 100 * 0.38,
+          cornerRadius: Math.min(item.w, item.h) * 0.12,
+          zRadius: Math.min(item.w, item.h) * (item.depth / 100 * 0.3),
+          shadowOpacity: Math.min(0.55, item.shadow / 100),
+          floating: false
+        };
+        el.dataset.config = JSON.stringify(config);
+        return el;
+      }
+
+      function renderWithLibrary() {
+        const desired = [];
+        const background = ensureLayerCanvas('background');
+        const bgCtx = background.getContext('2d');
+        bgCtx.clearRect(0, 0, W, H);
+        bgCtx.fillStyle = state.background;
+        bgCtx.fillRect(0, 0, W, H);
+        desired.push(background);
+
+        let segmentIndex = 0;
+        let group = [];
+        const flushGroup = () => {
+          if (!group.length) return;
+          const canvas = ensureLayerCanvas(`segment-${segmentIndex++}`);
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, W, H);
+          for (const item of group) drawNormalItem(ctx, item, 1);
+          desired.push(canvas);
+          group = [];
+        };
+        for (const item of state.items) {
+          if (item.glass) {
+            flushGroup();
+            desired.push(glassElement(item));
+          } else {
+            group.push(item);
+          }
+        }
+        flushGroup();
+        const current = [...stageRoot.children];
+        if (current.length !== desired.length || current.some((node, index) => node !== desired[index])) {
+          stageRoot.replaceChildren(...desired);
+        }
+        if (state.library) state.library.markChanged();
+      }
+
+      function renderStage() {
+        if (state.useLibrary) renderWithLibrary();
+        else renderFallback();
+      }
+
+      function nameFor(item) {
+        if (item.kind === 'blob') return 'blob';
+        if (item.kind === 'text') return 'text';
+        if (item.glass) return `${item.kind} glass`;
+        return item.kind === 'rect' ? 'rounded rectangle' : item.kind;
+      }
+
+      function updateSizeLabels() {
+        const width = state.exportWidth;
+        const height = state.exportHeight;
+        ui.canvasWidth.value = width;
+        ui.canvasHeight.value = height;
+        ui.sizeDisplay.textContent = `${width} × ${height} px`;
+        const ratio = width / height;
+        if (Math.abs(ratio - 1) < 0.025) ui.ratioLabel.textContent = 'square';
+        else if (ratio > 1.2) ui.ratioLabel.textContent = 'landscape';
+        else if (ratio < 0.8) ui.ratioLabel.textContent = 'portrait';
+        else ui.ratioLabel.textContent = 'custom ratio';
+        stageFrame.style.aspectRatio = `${W} / ${H}`;
+        updateStageFrameSize();
+      }
+
+      function updateStageFrameSize() {
+        const area = document.querySelector('.canvas-area');
+        const maxWidth = Math.max(120, area.clientWidth - 44);
+        const viewportWidth = window.innerWidth;
+        let maxHeight = Math.min(window.innerHeight * 0.72, 730);
+        if (viewportWidth <= 1020) maxHeight = Math.min(window.innerHeight * 0.68, 680);
+        if (viewportWidth <= 780) maxHeight = Math.min(window.innerHeight * 0.60, 650);
+        if (viewportWidth <= 480) maxHeight = Math.min(window.innerHeight * 0.55, 570);
+        const aspect = W / H;
+        const height = Math.max(1, Math.min(maxHeight, maxWidth / aspect));
+        stageFrame.style.width = `${height * aspect}px`;
+        stageFrame.style.height = `${height}px`;
+      }
+
+      function applyCanvasSize() {
+        const width = Math.round(Number(ui.canvasWidth.value));
+        const height = Math.round(Number(ui.canvasHeight.value));
+        if (!Number.isFinite(width) || !Number.isFinite(height) || width < 128 || height < 128 || width > 6000 || height > 6000) {
+          ui.canvasWidth.reportValidity();
+          ui.canvasHeight.reportValidity();
+          return;
+        }
+        const longest = Math.max(width, height);
+        const nextW = BASE_SIZE * width / longest;
+        const nextH = BASE_SIZE * height / longest;
+        const scale = nextH / H;
+        const oldW = W;
+        const oldH = H;
+        for (const item of state.items) {
+          item.x = nextW / 2 + (item.x - oldW / 2) * scale;
+          item.y = nextH / 2 + (item.y - oldH / 2) * scale;
+          item.w *= scale;
+          item.h *= scale;
+        }
+        W = nextW;
+        H = nextH;
+        state.exportWidth = width;
+        state.exportHeight = height;
+        resetFallbackCanvas();
+        updateSizeLabels();
+        syncInspector();
+        if (state.useLibrary) reinitGlassIfNeeded();
+      }
+
+      const sizePresets = {
+        phone: [1290, 2796],
+        portrait: [1080, 1920],
+        square: [1080, 1080],
+        landscape: [1920, 1080]
+      };
+      ui.sizePreset.addEventListener('change', () => {
+        const dimensions = sizePresets[ui.sizePreset.value];
+        if (!dimensions) return;
+        ui.canvasWidth.value = dimensions[0];
+        ui.canvasHeight.value = dimensions[1];
+      });
+      [ui.canvasWidth, ui.canvasHeight].forEach(input => input.addEventListener('input', () => {
+        ui.sizePreset.value = 'custom';
+      }));
+      document.querySelector('#apply-size').addEventListener('click', applyCanvasSize);
+
+      function renderLayers() {
+        ui.layerList.replaceChildren();
+        const count = state.items.length;
+        ui.layerCount.textContent = `${count} ${count === 1 ? 'element' : 'elements'}`;
+        [...state.items].reverse().forEach(item => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'layer-row';
+          button.setAttribute('aria-current', String(item.id === state.selectedId && !state.selectedBackground));
+          const swatch = document.createElement('span');
+          swatch.className = 'layer-swatch';
+          swatch.style.background = item.glass ? 'linear-gradient(145deg, #ffffffb8, #98a8d955)' : item.fill;
+          const name = document.createElement('span');
+          name.className = 'layer-name';
+          name.textContent = nameFor(item);
+          button.append(swatch, name);
+          button.addEventListener('click', () => {
+            state.selectedId = item.id;
+            state.selectedBackground = false;
+            syncInspector();
+          });
+          ui.layerList.append(button);
+        });
+      }
+
+      function renderSelection() {
+        selectionLayer.replaceChildren();
+        const item = selectedItem();
+        if (!item || state.selectedBackground) return;
+        const frame = stageFrame.getBoundingClientRect();
+        const left = (item.x - item.w / 2) / W * frame.width;
+        const top = (item.y - item.h / 2) / H * frame.height;
+        const width = item.w / W * frame.width;
+        const height = item.h / H * frame.height;
+        const outline = document.createElement('div');
+        outline.className = 'selection-outline';
+        outline.style.left = `${left}px`;
+        outline.style.top = `${top}px`;
+        outline.style.width = `${width}px`;
+        outline.style.height = `${height}px`;
+        outline.style.transform = `rotate(${item.rotation}deg)`;
+        const rotateHandle = document.createElement('button');
+        rotateHandle.type = 'button';
+        rotateHandle.className = 'rotation-handle';
+        rotateHandle.textContent = '↻';
+        rotateHandle.title = 'drag to rotate';
+        rotateHandle.setAttribute('aria-label', 'drag to rotate selected shape');
+        rotateHandle.addEventListener('pointerdown', beginRotation);
+        const dot = document.createElement('span');
+        dot.className = 'selection-dot';
+        dot.style.right = '-4px';
+        dot.style.bottom = '-4px';
+        outline.append(rotateHandle, dot);
+        selectionLayer.append(outline);
+      }
+
+      function syncInspector() {
+        const item = selectedItem();
+        state.selectedBackground = Boolean(state.selectedBackground);
+        if (state.selectedBackground || !item) {
+          state.selectedBackground = true;
+          ui.empty.classList.add('hidden');
+          ui.properties.classList.add('hidden');
+          ui.selectedName.textContent = 'background';
+          ui.colorTarget.textContent = 'background';
+          syncColorPicker(state.background);
+        } else {
+          ui.empty.classList.add('hidden');
+          ui.properties.classList.remove('hidden');
+          ui.selectedName.textContent = nameFor(item);
+          ui.colorTarget.textContent = 'selected fill';
+          ui.effect.value = item.glass ? 'glass' : 'solid';
+          ui.complexity.value = item.complexity;
+          ui.complexityValue.textContent = item.complexity;
+          ui.blobControls.classList.toggle('hidden', item.kind !== 'blob');
+          ui.objectSize.max = Math.max(2500, Math.ceil(Math.max(W, H) * 1.5));
+          ui.objectSize.value = Math.round(item.w);
+          ui.sizeValue.textContent = `${Math.round(item.w)} px`;
+          ui.rotation.value = Math.max(-180, Math.min(180, Math.round(item.rotation)));
+          ui.rotationValue.textContent = `${Math.round(item.rotation)}°`;
+          ui.opacity.value = item.opacity;
+          ui.opacityValue.textContent = `${item.opacity}%`;
+          ui.glassControls.classList.toggle('hidden', !item.glass);
+          ui.blur.value = item.blur;
+          ui.blurValue.textContent = `${item.blur}`;
+          ui.refraction.value = item.refraction;
+          ui.refractionValue.textContent = `${item.refraction}%`;
+          ui.chromatic.value = item.chromatic;
+          ui.chromaticValue.textContent = `${item.chromatic}%`;
+          ui.edge.value = item.edge;
+          ui.edgeValue.textContent = `${item.edge}%`;
+          ui.specular.value = item.specular;
+          ui.specularValue.textContent = `${item.specular}%`;
+          ui.fresnel.value = item.fresnel;
+          ui.fresnelValue.textContent = `${item.fresnel}%`;
+          ui.tint.value = item.tint;
+          ui.tintValue.textContent = `${item.tint}%`;
+          ui.depth.value = item.depth;
+          ui.depthValue.textContent = `${item.depth}%`;
+          ui.stroke.value = item.stroke;
+          ui.strokeValue.textContent = `${item.stroke} px`;
+          ui.shadow.value = item.shadow;
+          ui.shadowValue.textContent = `${item.shadow}`;
+          ui.textControls.classList.toggle('hidden', item.kind !== 'text');
+          ui.textContent.value = item.text;
+          syncColorPicker(item.fill);
+        }
+        renderLayers();
+        renderStage();
+        renderSelection();
+      }
+
+      function addItem(kind, glass = false) {
+        const baseSize = Math.max(24, Math.min(380, Math.min(W, H) * 0.52));
+        const item = {
+          id: state.nextId++, kind,
+          x: W / 2 + (Math.random() - 0.5) * Math.min(100, W * 0.18),
+          y: H / 2 + (Math.random() - 0.5) * Math.min(160, H * 0.18),
+          w: kind === 'text' ? baseSize * 1.2 : kind === 'blob' ? baseSize : baseSize * 0.82,
+          h: kind === 'text' ? baseSize * 0.44 : kind === 'blob' ? baseSize * 0.95 : baseSize * 0.82,
+          fill: hsvToHex(Math.random() * 360, 0.55 + Math.random() * 0.3, 0.84),
+          opacity: glass ? 82 : 100,
+          complexity: 7 + Math.floor(Math.random() * 3),
+          seed: Math.random() * 100,
+          rotation: (Math.random() - 0.5) * 18,
+          stroke: glass ? 3 : 2,
+          shadow: glass ? 26 : 16,
+          glass,
+          blur: glass ? 38 : 18,
+          refraction: glass ? 78 : 65,
+          chromatic: glass ? 42 : 35,
+          edge: glass ? 65 : 60,
+          specular: glass ? 55 : 50,
+          fresnel: glass ? 72 : 70,
+          tint: glass ? 25 : 24,
+          depth: glass ? 48 : 45,
+          text: kind === 'text' ? 'your words' : ''
+        };
+        state.items.push(item);
+        state.selectedId = item.id;
+        state.selectedBackground = false;
+        syncInspector();
+      }
+
+      function hitTest(point) {
+        for (let i = state.items.length - 1; i >= 0; i--) {
+          const item = state.items[i];
+          const dx = point.x - item.x;
+          const dy = point.y - item.y;
+          const angle = -item.rotation * Math.PI / 180;
+          const localX = dx * Math.cos(angle) - dy * Math.sin(angle);
+          const localY = dx * Math.sin(angle) + dy * Math.cos(angle);
+          if (Math.abs(localX) <= item.w / 2 && Math.abs(localY) <= item.h / 2) return item;
+        }
+        return null;
+      }
+
+      function pointerPoint(event) {
+        const rect = stageFrame.getBoundingClientRect();
+        return { x: (event.clientX - rect.left) / rect.width * W, y: (event.clientY - rect.top) / rect.height * H };
+      }
+
+      function beginRotation(event) {
+        const item = selectedItem();
+        if (!item) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const point = pointerPoint(event);
+        state.rotationDrag = {
+          id: item.id,
+          pointerId: event.pointerId,
+          startAngle: Math.atan2(point.y - item.y, point.x - item.x) * 180 / Math.PI,
+          startRotation: item.rotation
+        };
+        stageFrame.setPointerCapture(event.pointerId);
+      }
+
+      function normalizedAngle(angle) {
+        return ((angle + 180) % 360 + 360) % 360 - 180;
+      }
+
+      stageFrame.addEventListener('pointermove', event => {
+        const drag = state.rotationDrag;
+        if (!drag || drag.pointerId !== event.pointerId) return;
+        const item = state.items.find(entry => entry.id === drag.id);
+        if (!item) return;
+        const point = pointerPoint(event);
+        const angle = Math.atan2(point.y - item.y, point.x - item.x) * 180 / Math.PI;
+        item.rotation = normalizedAngle(drag.startRotation + normalizedAngle(angle - drag.startAngle));
+        ui.rotation.value = Math.round(item.rotation);
+        ui.rotationValue.textContent = `${Math.round(item.rotation)}°`;
+        renderStage();
+        renderSelection();
+      });
+      stageFrame.addEventListener('pointerup', () => { state.rotationDrag = null; });
+      stageFrame.addEventListener('pointercancel', () => { state.rotationDrag = null; });
+
+      stageRoot.addEventListener('pointerdown', event => {
+        const point = pointerPoint(event);
+        const item = hitTest(point);
+        if (!item) {
+          state.selectedId = null;
+          state.selectedBackground = true;
+          syncInspector();
+          return;
+        }
+        state.selectedId = item.id;
+        state.selectedBackground = false;
+        state.dragging = { id: item.id, dx: point.x - item.x, dy: point.y - item.y };
+        stageRoot.setPointerCapture(event.pointerId);
+        syncInspector();
+      });
+      stageRoot.addEventListener('pointermove', event => {
+        if (!state.dragging) return;
+        const item = state.items.find(entry => entry.id === state.dragging.id);
+        if (!item) return;
+        const point = pointerPoint(event);
+        item.x = Math.max(-item.w / 2, Math.min(W + item.w / 2, point.x - state.dragging.dx));
+        item.y = Math.max(-item.h / 2, Math.min(H + item.h / 2, point.y - state.dragging.dy));
+        renderStage();
+        renderSelection();
+      });
+      const stopDrag = () => { state.dragging = null; };
+      stageRoot.addEventListener('pointerup', stopDrag);
+      stageRoot.addEventListener('pointercancel', stopDrag);
+
+      document.querySelector('#add-shape').addEventListener('click', () => addItem(ui.shapeKind.value));
+      document.querySelector('#add-blob').addEventListener('click', () => addItem('blob'));
+      document.querySelector('#add-glass').addEventListener('click', () => addItem(ui.shapeKind.value, true));
+      document.querySelector('#add-text').addEventListener('click', () => addItem('text'));
+      document.querySelector('#background-button').addEventListener('click', () => {
+        state.selectedBackground = true;
+        state.selectedId = null;
+        syncInspector();
+      });
+      document.querySelector('#delete-object').addEventListener('click', () => {
+        if (!selectedItem()) return;
+        state.items = state.items.filter(item => item.id !== state.selectedId);
+        if (state.glassElements) state.glassElements.delete(state.selectedId);
+        state.selectedId = null;
+        state.selectedBackground = true;
+        syncInspector();
+        reinitGlassIfNeeded();
+      });
+      document.querySelector('#duplicate-object').addEventListener('click', () => {
+        const item = selectedItem();
+        if (!item) return;
+        const copy = { ...item, id: state.nextId++, x: item.x + 42, y: item.y + 42, seed: Math.random() * 100 };
+        state.items.push(copy);
+        state.selectedId = copy.id;
+        state.selectedBackground = false;
+        syncInspector();
+        reinitGlassIfNeeded();
+      });
+      document.querySelector('#move-back').addEventListener('click', () => moveSelected(-1));
+      document.querySelector('#move-front').addEventListener('click', () => moveSelected(1));
+
+      function moveSelected(direction) {
+        const index = state.items.findIndex(item => item.id === state.selectedId);
+        const target = index + direction;
+        if (index < 0 || target < 0 || target >= state.items.length) return;
+        [state.items[index], state.items[target]] = [state.items[target], state.items[index]];
+        renderLayers();
+        renderStage();
+        renderSelection();
+      }
+
+      document.addEventListener('keydown', event => {
+        const target = event.target;
+        if (target instanceof HTMLElement && (target.matches('input, textarea, select') || target.isContentEditable)) return;
+        const key = event.key.toLowerCase();
+        const command = event.ctrlKey || event.metaKey;
+        if (command && key === 's') {
+          event.preventDefault();
+          document.querySelector('#download-button').click();
+          return;
+        }
+        if (command && key === 'd') {
+          event.preventDefault();
+          document.querySelector('#duplicate-object').click();
+          return;
+        }
+        if (event.key === 'Escape') {
+          state.selectedId = null;
+          state.selectedBackground = true;
+          syncInspector();
+          return;
+        }
+        if (event.key === 'Delete' || event.key === 'Backspace') {
+          if (selectedItem()) {
+            event.preventDefault();
+            document.querySelector('#delete-object').click();
+          }
+          return;
+        }
+        const item = selectedItem();
+        if (!item || state.selectedBackground) return;
+        const nudge = event.shiftKey ? 10 : 1;
+        const movement = { ArrowLeft: [-nudge, 0], ArrowRight: [nudge, 0], ArrowUp: [0, -nudge], ArrowDown: [0, nudge] }[event.key];
+        if (movement) {
+          event.preventDefault();
+          item.x += movement[0];
+          item.y += movement[1];
+          renderStage();
+          renderSelection();
+          return;
+        }
+        if (event.key === '[' || event.key === ']') {
+          event.preventDefault();
+          const step = event.shiftKey ? 15 : 5;
+          item.rotation = normalizedAngle(item.rotation + (event.key === ']' ? step : -step));
+          ui.rotation.value = Math.round(item.rotation);
+          ui.rotationValue.textContent = `${Math.round(item.rotation)}°`;
+          renderStage();
+          renderSelection();
+        }
+      });
+
+      ui.effect.addEventListener('change', () => {
+        const item = selectedItem();
+        if (!item) return;
+        item.glass = ui.effect.value === 'glass';
+        item.stroke = item.glass ? Math.max(item.stroke, 2) : item.stroke;
+        syncInspector();
+        reinitGlassIfNeeded();
+      });
+      ui.complexity.addEventListener('input', () => {
+        const item = selectedItem(); if (!item) return;
+        item.complexity = Number(ui.complexity.value);
+        ui.complexityValue.textContent = item.complexity;
+        renderStage(); renderSelection();
+      });
+      ui.objectSize.addEventListener('input', () => {
+        const item = selectedItem(); if (!item) return;
+        const ratio = item.h / item.w;
+        item.w = Number(ui.objectSize.value);
+        item.h = item.w * ratio;
+        ui.sizeValue.textContent = `${Math.round(item.w)} px`;
+        renderStage(); renderSelection();
+      });
+      ui.rotation.addEventListener('input', () => {
+        const item = selectedItem(); if (!item) return;
+        item.rotation = Number(ui.rotation.value);
+        ui.rotationValue.textContent = `${item.rotation}°`;
+        renderStage(); renderSelection();
+      });
+      ui.opacity.addEventListener('input', () => {
+        const item = selectedItem(); if (!item) return;
+        item.opacity = Number(ui.opacity.value);
+        ui.opacityValue.textContent = `${item.opacity}%`;
+        renderStage();
+      });
+      ui.blur.addEventListener('input', () => {
+        const item = selectedItem(); if (!item) return;
+        item.blur = Number(ui.blur.value);
+        ui.blurValue.textContent = `${item.blur}`;
+        renderStage();
+      });
+      ui.refraction.addEventListener('input', () => {
+        const item = selectedItem(); if (!item) return;
+        item.refraction = Number(ui.refraction.value);
+        ui.refractionValue.textContent = `${item.refraction}%`;
+        renderStage();
+      });
+      [
+        [ui.chromatic, 'chromatic', ui.chromaticValue],
+        [ui.edge, 'edge', ui.edgeValue],
+        [ui.specular, 'specular', ui.specularValue],
+        [ui.fresnel, 'fresnel', ui.fresnelValue],
+        [ui.tint, 'tint', ui.tintValue],
+        [ui.depth, 'depth', ui.depthValue]
+      ].forEach(([control, key, valueLabel]) => {
+        control.addEventListener('input', () => {
+          const item = selectedItem(); if (!item) return;
+          item[key] = Number(control.value);
+          valueLabel.textContent = `${item[key]}%`;
+          renderStage();
+        });
+      });
+      ui.stroke.addEventListener('input', () => {
+        const item = selectedItem(); if (!item) return;
+        item.stroke = Number(ui.stroke.value);
+        ui.strokeValue.textContent = `${item.stroke} px`;
+        renderStage();
+      });
+      ui.shadow.addEventListener('input', () => {
+        const item = selectedItem(); if (!item) return;
+        item.shadow = Number(ui.shadow.value);
+        ui.shadowValue.textContent = `${item.shadow}`;
+        renderStage();
+      });
+      ui.textContent.addEventListener('input', () => {
+        const item = selectedItem(); if (!item) return;
+        item.text = ui.textContent.value;
+        renderStage();
+      });
+
+      function updateColorAtPointer(event) {
+        const rect = plane.getBoundingClientRect();
+        state.pickerS = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+        state.pickerV = 1 - Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+        updateColorPlane();
+        setCurrentColor(hsvToHex(state.hue, state.pickerS, state.pickerV));
+      }
+      let choosingColor = false;
+      plane.addEventListener('pointerdown', event => {
+        choosingColor = true;
+        plane.setPointerCapture(event.pointerId);
+        updateColorAtPointer(event);
+      });
+      plane.addEventListener('pointermove', event => { if (choosingColor) updateColorAtPointer(event); });
+      plane.addEventListener('pointerup', () => { choosingColor = false; });
+      plane.addEventListener('pointercancel', () => { choosingColor = false; });
+      ui.hue.addEventListener('input', () => {
+        state.hue = Number(ui.hue.value);
+        updateColorPlane();
+        setCurrentColor(hsvToHex(state.hue, state.pickerS, state.pickerV));
+      });
+      ui.hex.addEventListener('change', () => {
+        let value = ui.hex.value.trim();
+        if (/^[0-9a-f]{6}$/i.test(value)) value = `#${value}`;
+        if (!/^#[0-9a-f]{6}$/i.test(value)) {
+          ui.hex.value = currentColor().toUpperCase();
+          return;
+        }
+        setCurrentColor(value.toLowerCase());
+        syncColorPicker(value.toLowerCase());
+      });
+
+      document.querySelector('#download-button').addEventListener('click', () => {
+        const output = document.createElement('canvas');
+        output.width = state.exportWidth;
+        output.height = state.exportHeight;
+        paintExport(output.getContext('2d'), output);
+        const link = document.createElement('a');
+        link.download = 'my-wallpaper.png';
+        link.href = output.toDataURL('image/png');
+        link.click();
+      });
+
+      async function startLiquidGlass() {
+        if (!/^https?:$/.test(location.protocol)) {
+          ui.glassStatus.textContent = 'local file mode: masked canvas glass is active.';
+          return;
+        }
+        try {
+          const module = await import('https://cdn.jsdelivr.net/npm/@ybouane/liquidglass/dist/index.js');
+          state.libraryApi = module.LiquidGlass;
+          state.useLibrary = true;
+          renderStage();
+          await restartGlassLibrary();
+          ui.glassStatus.textContent = 'liquid glass webgl effect is active.';
+        } catch (error) {
+          state.useLibrary = false;
+          state.library = null;
+          renderStage();
+          ui.glassStatus.textContent = 'webgl glass unavailable; masked canvas glass is active.';
+        }
+      }
+
+      async function restartGlassLibrary() {
+        if (!state.libraryApi || !state.useLibrary) return;
+        if (state.library) state.library.destroy();
+        state.library = null;
+        const token = (state.libraryToken || 0) + 1;
+        state.libraryToken = token;
+        const elements = state.items.filter(item => item.glass).map(item => state.glassElements && state.glassElements.get(item.id)).filter(Boolean);
+        state.registeredGlass = state.items.filter(item => item.glass).map(item => item.id).join(',');
+        try {
+          const instance = await state.libraryApi.init({ root: stageRoot, glassElements: elements });
+          if (token !== state.libraryToken) { instance.destroy(); return; }
+          state.library = instance;
+          instance.markChanged();
+        } catch (error) {
+          state.useLibrary = false;
+          state.library = null;
+          renderStage();
+          ui.glassStatus.textContent = 'webgl glass unavailable; masked canvas glass is active.';
+        }
+      }
+
+      function reinitGlassIfNeeded() {
+        if (!state.useLibrary) return;
+        const current = state.items.filter(item => item.glass).map(item => item.id).join(',');
+        if (current !== state.registeredGlass) restartGlassLibrary();
+      }
+
+      window.addEventListener('resize', () => {
+        updateStageFrameSize();
+        renderSelection();
+      });
+      resetFallbackCanvas();
+      updateColorPlane();
+      updateSizeLabels();
+      syncInspector();
+      startLiquidGlass();
+    })();
+  </script>
+</body>
+</html>
