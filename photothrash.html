@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#171717">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" rel="stylesheet">
 <title>photothrash — image & video mosh studio</title>
 <style>
 :root{color-scheme:dark;--bg:#171717;--panel:#202020;--panel2:#282828;--line:#393939;--text:#eee;--muted:#aaa;--accent:#e6ff45;--danger:#ff6464;font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -11,19 +14,30 @@
 @media(max-width:900px){.workspace{grid-template-columns:1fr}.side{border-left:0;border-top:1px solid var(--line)}.effects-list{max-height:none}.stage-wrap{min-height:300px}canvas{max-height:65vh}}
 @media(max-width:480px){.topbar{padding:0 12px}.stage{padding:10px}.top-actions .subtle{display:none}.stage-toolbar{align-items:flex-start}.stage-wrap{min-height:250px}.bottomline{align-items:flex-start;flex-direction:column}.workspace{min-height:calc(100vh - 58px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* refined workspace details */
+:root{--bg:#171817;--panel:#1e201e;--panel2:#272a27;--line:#383c38;--text:#f1f2ec;--muted:#a9ada5;--accent:#d8f05a;--danger:#ff7770;--radius:8px;--focus:0 0 0 3px #d8f05a55}
+body{font-family:"Google Sans",Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.005em}
+button,select,input{border-radius:7px}button{min-height:36px;padding:7px 11px}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px;box-shadow:var(--focus)}
+.topbar{height:62px;padding:0 22px;background:#1c1e1c}.brand{font-size:19px;letter-spacing:-.8px}.top-actions{gap:9px}.workspace{grid-template-columns:minmax(0,1fr) 370px;min-height:calc(100vh - 62px)}
+.stage{padding:18px 20px;gap:0}.stage-toolbar{min-height:42px;margin-bottom:14px}.toolbar-group{gap:8px}.stage-wrap{border-radius:10px;min-height:420px;background-color:#111310;border-color:#353835;overflow:auto;scrollbar-color:#50544d transparent}.stage-wrap canvas{max-width:none;max-height:none;flex:none;object-fit:fill;margin:auto}.dropzone{border-radius:10px;padding:30px 26px}.empty h1{font-size:25px}.side{background:#1c1e1c}.side-head{padding:17px 18px 13px}.side-head h2{font-size:16px}.tabs{padding:0 12px}.tab{min-height:44px;font-weight:600}.effects-list{padding:8px 18px 24px;max-height:calc(100vh - 190px)}.effect{padding:12px 0}.effect-head{margin-bottom:9px}.effect-name{min-height:28px}.effect-name input{width:17px;height:17px}.effect-controls input[type=range],.setting input[type=range]{accent-color:var(--accent)}.effect-search{position:sticky;top:-8px;z-index:2;background:var(--panel);padding:8px 0 10px;display:flex;gap:8px}.effect-search input[type=search]{width:100%;min-width:0;background:#282b28;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:9px 10px}.filter-toggle{white-space:nowrap;font-size:12px}.filter-toggle[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}.empty-results{padding:22px 4px;color:var(--muted);font-size:13px}.material-symbols-rounded{font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;font-size:19px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-flex;white-space:nowrap;word-wrap:normal;direction:ltr;-webkit-font-feature-settings:"liga";-webkit-font-smoothing:antialiased;vertical-align:middle}.icon-button{display:inline-flex;align-items:center;justify-content:center;gap:7px}.file-info{font-variant-numeric:tabular-nums}.setting select{min-height:38px}.quality-setting{display:grid;grid-template-columns:1fr 1fr 38px;gap:8px;align-items:center}.quality-setting input{width:100%;accent-color:var(--accent)}.kbd{font-size:11px;color:#d4d8cf}.bottomline{padding-top:13px}.subtle{color:#afb3ab}
+@media(max-width:1024px){.workspace{grid-template-columns:minmax(0,1fr) 330px}.stage{padding:15px}.stage-wrap{min-height:340px}}
+@media(max-width:900px){.workspace{grid-template-columns:1fr}.side{border-left:0;border-top:1px solid var(--line)}.effects-list{max-height:unset}.stage-wrap{min-height:300px;max-height:68vh}}
+@media(max-width:480px){.topbar{height:auto;min-height:60px;padding:10px 12px;flex-wrap:wrap}.top-actions{gap:6px}.top-actions button{padding:7px 9px}.stage{padding:10px}.stage-toolbar{align-items:flex-start}.stage-toolbar .toolbar-group{gap:5px}.stage-toolbar button{font-size:12px;padding:7px}.stage-wrap{min-height:250px}.bottomline{align-items:flex-start;flex-direction:column}.workspace{min-height:calc(100vh - 60px)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="brand">photo<span>thrash</span></div>
-  <div class="top-actions"><span class="subtle">free browser-based mosh studio</span><button id="openBtn">Open file</button><button class="primary" id="exportBtn" disabled>Export image</button></div>
+  <div class="top-actions"><span class="subtle">free browser-based mosh studio</span><button id="openBtn" class="icon-button"><span class="material-symbols-rounded" aria-hidden="true">upload_file</span>Open file</button><button class="primary icon-button" id="exportBtn" disabled><span class="material-symbols-rounded" aria-hidden="true">download</span>Export image</button></div>
 </header>
 <input class="file-input" id="fileInput" type="file" accept="image/*,video/mp4,video/webm,video/ogg">
 <main class="workspace">
   <section class="stage">
     <div class="stage-toolbar">
-      <div class="toolbar-group"><button id="undoBtn" disabled>Reset effects</button><button id="randomBtn" disabled>Randomize</button><button id="compareBtn" disabled>Hold to compare</button></div>
-      <div class="toolbar-group"><button id="exportVideoBtn" disabled>Export video</button></div>
+      <div class="toolbar-group"><button id="undoBtn" class="icon-button" disabled title="Reset effects and adjustments (Ctrl+0)"><span class="material-symbols-rounded" aria-hidden="true">restart_alt</span>Reset settings</button><button id="clearBtn" class="icon-button" disabled title="Remove the current file"><span class="material-symbols-rounded" aria-hidden="true">close</span>Clear file</button><button id="randomBtn" disabled>Randomize</button><button id="compareBtn" disabled title="Hold to compare with original">Hold to compare</button></div>
+      <div class="toolbar-group"><button id="exportVideoBtn" class="icon-button" disabled><span class="material-symbols-rounded" aria-hidden="true">movie</span>Export video</button></div>
     </div>
     <div class="stage-wrap" id="dropArea">
       <div class="empty" id="emptyState"><div class="dropzone" id="dropzone"><h1>make something look broken.</h1><p>drop an image or video here, or browse your device. your files stay in this browser.</p><button class="primary" id="browseBtn">Choose a file</button><p style="font-size:12px;margin:14px 0 0">png · jpg · webp · gif · avif · svg · bmp · mp4 · webm</p></div></div>
@@ -48,7 +62,10 @@
       <div class="section-label">image adjustments</div>
       <div id="adjustments"></div>
       <div class="setting"><label for="fitMode">Preview fit</label><select id="fitMode"><option value="contain">Fit</option><option value="cover">Fill</option></select></div>
-      <p class="subtle">Adjustments apply after effects. Reset effects restores every control to its default.</p>
+      <div class="section-label">export</div>
+      <div class="setting"><label for="exportFormat">Image format</label><select id="exportFormat"><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option></select></div>
+      <div class="setting"><label for="exportQuality">Quality</label><div class="quality-setting"><input id="exportQuality" type="range" min="40" max="100" value="92"><output id="exportQualityValue" class="value">92%</output></div></div>
+      <p class="subtle">Quality applies to JPEG and WebP. PNG stays lossless.</p>
     </div>
   </aside>
 </main>
@@ -67,17 +84,21 @@ const definitions=[
 const defaults={};definitions.forEach(([id,name,min,max,step,def])=>defaults[id]={on:false,value:def});
 const adjustments={brightness:{label:'Brightness',min:0,max:200,def:100},contrast:{label:'Contrast',min:0,max:200,def:100},saturation:{label:'Saturation',min:0,max:200,def:100},hue:{label:'Hue rotate',min:0,max:360,def:0},opacity:{label:'Opacity',min:0,max:100,def:100}};
 let state=JSON.parse(JSON.stringify(defaults)),adjust=Object.fromEntries(Object.entries(adjustments).map(([k,v])=>[k,v.def]));
-let source=null,sourceType='',fileName='',raf=0,compare=false,toastTimer;
+let source=null,sourceType='',fileName='',raf=0,compare=false,toastTimer,sourceUrl='';
 function notify(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),2400)}
 function buildUI(){
  const root=$('effectsPanel');
+ const tools=document.createElement('div');tools.className='effect-search';tools.innerHTML='<input id="effectSearch" type="search" placeholder="Find an effect" aria-label="Search effects"><button type="button" id="activeOnly" class="filter-toggle" aria-pressed="false">Active only</button>';root.append(tools);
+ const noResults=document.createElement('div');noResults.id='noEffectsFound';noResults.className='empty-results hidden';noResults.textContent='No matching effects. Try a different search.';root.append(noResults);
+ function filterEffects(){const q=$('effectSearch').value.trim().toLowerCase(),only=$('activeOnly').getAttribute('aria-pressed')==='true';let shown=0;definitions.forEach(([id,name])=>{const row=$('on-'+id).closest('.effect'),match=name.toLowerCase().includes(q),visible=match&&(!only||state[id].on);row.classList.toggle('hidden',!visible);if(visible)shown++});noResults.classList.toggle('hidden',shown>0)}
+ $('effectSearch').addEventListener('input',filterEffects);$('activeOnly').addEventListener('click',()=>{$('activeOnly').setAttribute('aria-pressed',$('activeOnly').getAttribute('aria-pressed')!=='true');filterEffects()});
  definitions.forEach(([id,name,min,max,step])=>{
   const row=document.createElement('div');row.className='effect';
   row.innerHTML=`<div class="effect-head"><label class="effect-name"><input type="checkbox" id="on-${id}"><span>${name}</span></label><button type="button" class="subtle" style="padding:3px 7px" id="reset-${id}">reset</button></div><div class="effect-controls"><input aria-label="${name} amount" type="range" id="val-${id}" min="${min}" max="${max}" step="${step}" value="${defaults[id].value}"><output class="value" id="out-${id}">${defaults[id].value}</output></div>`;
   root.append(row);
   $('on-'+id).addEventListener('change',e=>{state[id].on=e.target.checked;render();save()});
   $('val-'+id).addEventListener('input',e=>{state[id].value=+e.target.value;$('out-'+id).value=e.target.value;render();save()});
-  $('reset-'+id).addEventListener('click',()=>{state[id]={...defaults[id]};syncUI();render();save()});
+  $('reset-'+id).addEventListener('click',()=>{state[id]={...defaults[id]};syncUI();render();save();filterEffects()});
  });
  const ar=$('adjustments');
  Object.entries(adjustments).forEach(([id,a])=>{const row=document.createElement('div');row.className='setting';row.innerHTML=`<label for="adj-${id}">${a.label}</label><input id="adj-${id}" type="range" min="${a.min}" max="${a.max}" value="${a.def}"><output class="value" id="adjout-${id}">${a.def}</output>`;ar.append(row);$('adj-'+id).addEventListener('input',e=>{adjust[id]=+e.target.value;$('adjout-'+id).value=e.target.value;render();save()})});
@@ -91,12 +112,13 @@ function save(){
 function restore(){
  try{const p=JSON.parse(localStorage.getItem(STORE)||'null');if(!p)return;state={...state,...p.state};adjust={...adjust,...p.adjust};if(p.image){const img=new Image();img.onload=()=>{source=img;sourceType='image';fileName=p.fileName||'restored image';activate();render()};img.src=p.image}syncUI()}catch(e){}
 }
-function activate(){canvas.classList.remove('hidden');$('emptyState').classList.add('hidden');$('exportBtn').disabled=false;$('randomBtn').disabled=false;$('compareBtn').disabled=false;$('exportVideoBtn').disabled=sourceType!=='video';$('fileInfo').textContent=fileName+(source?(source.videoWidth||source.naturalWidth)+' × '+(source.videoHeight||source.naturalHeight):'')}
+function activate(){canvas.classList.remove('hidden');$('emptyState').classList.add('hidden');$('exportBtn').disabled=false;$('randomBtn').disabled=false;$('compareBtn').disabled=false;$('undoBtn').disabled=false;$('clearBtn').disabled=false;$('exportVideoBtn').disabled=sourceType!=='video';$('fileInfo').textContent=fileName+' · '+(sourceType==='video'?'video':'image')+' · '+(source?(source.videoWidth||source.naturalWidth)+' × '+(source.videoHeight||source.naturalHeight):'');applyFit()}
 function loadFile(file){
  if(!file)return;
  fileName=file.name;
+ if(sourceUrl){URL.revokeObjectURL(sourceUrl);sourceUrl=''}
  if(file.type.startsWith('video/')){
-  const url=URL.createObjectURL(file);video.src=url;video.onloadedmetadata=()=>{source=video;sourceType='video';canvas.width=video.videoWidth;canvas.height=video.videoHeight;video.play().catch(()=>{});activate();render();save()};
+  const url=URL.createObjectURL(file);sourceUrl=url;video.src=url;video.onloadedmetadata=()=>{source=video;sourceType='video';canvas.width=video.videoWidth;canvas.height=video.videoHeight;video.play().catch(()=>{});activate();render();save()};
  }else if(file.type.startsWith('image/')||/\.(svg|avif|bmp|gif|jpe?g|png|webp)$/i.test(file.name)){
   const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{source=img;sourceType='image';activate();render();save()};img.onerror=()=>notify('this image format could not be decoded by your browser');img.src=reader.result};reader.readAsDataURL(file);
  }else notify('unsupported file type');
@@ -106,7 +128,8 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function render(){
  if(!source)return;
  const {w,h}=sourceDims();if(!w||!h)return;
- if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;applyFit()}
+ if(compare){ctx.clearRect(0,0,w,h);ctx.drawImage(source,0,0,w,h);if(sourceType==='video'&&!video.paused)raf=requestAnimationFrame(render);return}
  if(sourceType==='video' && video.paused===false){} 
  ctx.save();ctx.clearRect(0,0,w,h);
  ctx.filter=`brightness(${adjust.brightness}%) contrast(${adjust.contrast}%) saturate(${adjust.saturation}%) hue-rotate(${adjust.hue}deg) blur(${(state.blur.on?state.blur.value:0)}px)`;
@@ -145,19 +168,21 @@ function render(){
  if(sourceType==='video' && !video.paused)raf=requestAnimationFrame(render);
  countActive();
 }
-function reset(){state=JSON.parse(JSON.stringify(defaults));adjust=Object.fromEntries(Object.entries(adjustments).map(([k,v])=>[k,v.def]));syncUI();render();save()}
+function reset(){state=JSON.parse(JSON.stringify(defaults));adjust=Object.fromEntries(Object.entries(adjustments).map(([k,v])=>[k,v.def]));syncUI();render();save();notify('effects and adjustments reset')}
+function clearProject(){if(raf)cancelAnimationFrame(raf);if(sourceUrl){URL.revokeObjectURL(sourceUrl);sourceUrl=''}video.pause();video.removeAttribute('src');video.load();source=null;sourceType='';fileName='';compare=false;state=JSON.parse(JSON.stringify(defaults));adjust=Object.fromEntries(Object.entries(adjustments).map(([k,v])=>[k,v.def]));canvas.classList.add('hidden');$('emptyState').classList.remove('hidden');['exportBtn','randomBtn','compareBtn','undoBtn','clearBtn','exportVideoBtn'].forEach(id=>$(id).disabled=true);$('fileInfo').textContent='no file loaded';localStorage.removeItem(STORE);syncUI();$('fileInput').value='';notify('file cleared')}
+function applyFit(){if(!source)return;const {w,h}=sourceDims();if(!w||!h)return;const box=$('dropArea'),availableW=Math.max(100,box.clientWidth-28),availableH=Math.max(100,box.clientHeight-28);const scale=$('fitMode').value==='cover'?Math.max(availableW/w,availableH/h):Math.min(availableW/w,availableH/h);const ratio=Math.min(2,Math.max(.05,scale));canvas.style.width=Math.round(w*ratio)+'px';canvas.style.height=Math.round(h*ratio)+'px'}
 function randomize(){const level=+$('randomAmount').value/100;definitions.forEach(([id,name,min,max,step])=>{const on=Math.random()<(.12+level*.62);const raw=min+Math.random()*(max-min)*level;state[id]={on,value:Math.round(raw/step)*step}});syncUI();render();save();notify('new combination generated')}
 function preset(type){reset();const groups={vhs:['vhs','scan','noise','rgb','rip','glitch'],digital:['glitch','pixel','jpeg','rgb','distort','pixelSort'],dream:['blur','chroma','double','vignette','color','wave'],mono:['poster','threshold','noise','scan'],neon:['rgb','chroma','color','glitch','solar']};(groups[type]||[]).forEach(id=>{state[id].on=true;const def=definitions.find(x=>x[0]===id);state[id].value=def[5]||Math.round((def[2]+def[3])*.45)});syncUI();render();save();notify(type+' look applied')}
-function exportImage(){if(!source)return;const a=document.createElement('a');a.download='photothrash-'+Date.now()+'.png';a.href=canvas.toDataURL('image/png');a.click();notify('image exported')}
+function exportImage(){if(!source)return;const type=$('exportFormat').value,quality=+$('exportQuality').value/100,ext=type==='image/jpeg'?'jpg':type==='image/webp'?'webp':'png';canvas.toBlob(blob=>{if(!blob){notify('could not export this image');return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.download='photothrash-'+Date.now()+'.'+ext;a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify(ext.toUpperCase()+' image exported')},type,type==='image/png'?undefined:quality)}
 function exportVideo(){if(sourceType!=='video'||!canvas.captureStream||!window.MediaRecorder){notify('video export is not supported in this browser');return}const stream=canvas.captureStream(30);let mime='video/webm;codecs=vp9';if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';const rec=new MediaRecorder(stream,{mimeType:mime}),chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='photothrash-'+Date.now()+'.webm';a.click();URL.revokeObjectURL(url);stream.getTracks().forEach(t=>t.stop());notify('video exported as WebM')};rec.start();notify('recording 5 seconds of video…');setTimeout(()=>rec.stop(),5000)}
-function setTab(tab){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));['effects','presets','adjust'].forEach(k=>$ (k+'Panel').classList.toggle('hidden',k!==tab))}
-$('openBtn').onclick=$('browseBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=e=>loadFile(e.target.files[0]);
+function setTab(tab){document.querySelectorAll('.tab').forEach(b=>{const active=b.dataset.tab===tab;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active))});['effects','presets','adjust'].forEach(k=>$ (k+'Panel').classList.toggle('hidden',k!==tab))}
+$('openBtn').onclick=$('browseBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=e=>loadFile(e.target.files[0]);$('clearBtn').onclick=clearProject;$('fitMode').onchange=applyFit;window.addEventListener('resize',()=>{if(source)applyFit()});$('exportQuality').oninput=e=>$('exportQualityValue').value=e.target.value+'%';$('exportFormat').onchange=()=>{const lossy=$('exportFormat').value!=='image/png';$('exportQuality').disabled=!lossy;$('exportQualityValue').textContent=lossy?$('exportQuality').value+'%':'lossless'};$('exportFormat').dispatchEvent(new Event('change'));
 $('exportBtn').onclick=exportImage;$('exportVideoBtn').onclick=exportVideo;$('undoBtn').onclick=reset;$('randomBtn').onclick=$('randomBig').onclick=randomize;
 $('randomAmount').oninput=e=>$('randomAmountValue').textContent=e.target.value+'%';
 $('compareBtn').onpointerdown=()=>{compare=true;if(source){ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(source,0,0,canvas.width,canvas.height)}};$('compareBtn').onpointerup=$('compareBtn').onpointerleave=()=>{compare=false;render()};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>preset(b.dataset.preset));
 $('dropArea').ondragover=e=>{e.preventDefault();$('dropzone').classList.add('drag')};$('dropArea').ondragleave=()=> $('dropzone').classList.remove('drag');$('dropArea').ondrop=e=>{e.preventDefault();$('dropzone').classList.remove('drag');loadFile(e.dataTransfer.files[0])};
-document.addEventListener('keydown',e=>{if(e.code==='Space'&&source&&document.activeElement.tagName!=='INPUT'){e.preventDefault();if(!compare){compare=true;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(source,0,0,canvas.width,canvas.height)}}});document.addEventListener('keyup',e=>{if(e.code==='Space'&&compare){compare=false;render()}});
+document.addEventListener('keydown',e=>{const typing=['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);if((e.ctrlKey||e.metaKey)&&e.key==='0'&&source){e.preventDefault();reset();return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&source){e.preventDefault();exportImage();return}if(e.code==='Space'&&source&&!typing){e.preventDefault();if(!compare){compare=true;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(source,0,0,canvas.width,canvas.height)}}});document.addEventListener('keyup',e=>{if(e.code==='Space'&&compare){compare=false;render()}});
 buildUI();syncUI();restore();
 })();
 </script>
